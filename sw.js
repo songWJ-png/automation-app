@@ -4,7 +4,7 @@
  *  - 运行时对同源请求走 stale-while-revalidate
  *  - 非 GET / 跨域请求直接放行，不拦截
  */
-const CACHE = 'automation-helper-v1';
+const CACHE = 'automation-helper-v2';
 const SHELL = [
   './',
   './index.html',
