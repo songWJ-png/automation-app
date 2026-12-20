@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4F46E5">
+<title>自动化助手</title>
+
+<!-- PWA: manifest -->
+<link rel="manifest" href="manifest.webmanifest">
+<!-- PWA: 图标 / favicon -->
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- PWA: iOS 独立显示 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="自动化助手">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 顶部栏 -->
+  <header class="app-header">
+    <div class="header-left">
+      <h1>自动化助手</h1>
+      <span class="subtitle" id="statsText">共 0 条规则</span>
+    </div>
+    <button class="btn-icon" id="btnInstall" title="安装应用" style="display:none">📲</button>
+    <button class="btn-icon" id="btnSettings" title="设置">⚙️</button>
+  </header>
+
+  <!-- 页面容器 -->
+  <main class="page-container">
+    <!-- 规则列表页 -->
+    <section class="page active" id="pageList">
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="搜索自动化规则">
+        </div>
+        <button class="btn-primary" id="btnAdd">+ 新建</button>
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <span class="tab active" data-filter="all">全部</span>
+        <span class="tab" data-filter="on">已启用</span>
+        <span class="tab" data-filter="off">已停用</span>
+      </div>
+      <div class="rule-list" id="ruleList"></div>
+    </section>
+
+    <!-- 编辑页 -->
+    <section class="page" id="pageEdit">
+      <div class="edit-header">
+        <button class="btn-back" id="btnBack">‹ 返回</button>
+        <h2 id="editTitle">新建自动化</h2>
+        <button class="btn-save" id="btnSave">保存</button>
+      </div>
+      <div class="edit-body">
+        <div class="field">
+          <label>规则名称</label>
+          <input type="text" id="fName" placeholder="例如：到家自动连WiFi">
+        </div>
+        <div class="field">
+          <label>图标</label>
+          <div class="icon-picker" id="iconPicker"></div>
+        </div>
+        <div class="field">
+          <label>触发条件（当…时）</label>
+          <select id="fTrigger">
+            <option value="time">⏰ 到达指定时间</option>
+            <option value="wifi">📶 连接到WiFi</option>
+            <option value="location">📍 到达/离开地点</option>
+            <option value="battery">🔋 电量低于</option>
+            <option value="charging">🔌 开始/停止充电</option>
+            <option value="app">📱 打开某个应用</option>
+            <option value="manual">👆 手动点击</option>
+          </select>
+          <div class="trigger-config" id="triggerConfig"></div>
+        </div>
+        <div class="field">
+          <label>执行动作（则…）</label>
+          <div class="action-list" id="actionList"></div>
+          <button class="btn-add-action" id="btnAddAction">+ 添加动作</button>
+        </div>
+        <div class="field">
+          <label>备注</label>
+          <textarea id="fNote" placeholder="可选，记录这条规则的用途"></textarea>
+        </div>
+        <div class="field switch-field">
+          <label>启用此规则</label>
+          <label class="switch">
+            <input type="checkbox" id="fEnabled" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 设置页 -->
+    <section class="page" id="pageSettings">
+      <div class="edit-header">
+        <button class="btn-back" id="btnSettingsBack">‹ 返回</button>
+        <h2>设置</h2>
+        <span style="width:60px"></span>
+      </div>
+      <div class="edit-body">
+        <div class="field">
+          <label>数据管理</label>
+          <button class="btn-block" id="btnExport">📤 导出所有规则</button>
+          <button class="btn-block" id="btnImport">📥 导入规则</button>
+          <input type="file" id="fileInput" accept=".json" style="display:none">
+        </div>
+        <div class="field">
+          <label>危险操作</label>
+          <button class="btn-block btn-danger" id="btnClearAll">🗑️ 清空所有规则</button>
+        </div>
+        <div class="about">
+          <p>自动化助手 v1.0</p>
+          <p>数据保存在本地浏览器，不上传云端</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-nav="list">
+      <span class="nav-icon">📋</span>
+      <span class="nav-text">规则</span>
+    </div>
+    <div class="nav-item" data-nav="add">
+      <span class="nav-icon">➕</span>
+      <span class="nav-text">新建</span>
+    </div>
+    <div class="nav-item" data-nav="settings">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">设置</span>
+    </div>
+  </nav>
+</div>
+
+<!-- 动作选择弹窗 -->
+<div class="modal" id="actionModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>选择动作</h3>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="actionOptions"></div>
+  </div>
+</div>
+
+<!-- 提示条 -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script>
+// 注册 Service Worker（PWA 离线能力）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
